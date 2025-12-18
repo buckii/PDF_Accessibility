@@ -14,6 +14,7 @@ import boto3
 import urllib.parse
 import io
 import os
+import traceback
 
 # Initialize AWS clients
 cloudwatch = boto3.client('cloudwatch')
@@ -173,7 +174,8 @@ def lambda_handler(event, context):
     except Exception as e:
 
         print(f"File: {file_basename}, Status: Failed in split lambda function")
-        print(f"Filename - {pdf_file_key} | Error occurred: {str(e)}", exc_info=True)
+        print(f"Filename - {pdf_file_key} | Error occurred: {str(e)}")
+	traceback.print_exc()
         return {
             'statusCode': 500,
             'body': json.dumps(f"Error processing event: {str(e)}")
