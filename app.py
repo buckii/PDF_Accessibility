@@ -43,19 +43,14 @@ class PDFAccessibility(Stack):
         javascript_image_asset = ecr_assets.DockerImageAsset(self, "JavaScriptImage",
                                                              directory="javascript_docker",
                                                              platform=ecr_assets.Platform.LINUX_AMD64)
-        # VPC with Public and Private Subnets
+        # VPC with public subnets only
         vpc = ec2.Vpc(self, "MyVpc",
             max_azs=2,
-            nat_gateways=1,
+            nat_gateways=0,
             subnet_configuration=[
                 ec2.SubnetConfiguration(
                     subnet_type=ec2.SubnetType.PUBLIC,
                     name="Public",
-                    cidr_mask=24,
-                ),
-                ec2.SubnetConfiguration(
-                    subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS,
-                    name="Private",
                     cidr_mask=24,
                 ),
             ]
@@ -140,7 +135,8 @@ class PDFAccessibility(Stack):
                                       integration_pattern=sfn.IntegrationPattern.RUN_JOB,
                                       cluster=cluster,
                                       task_definition=task_definition_1,
-                                      assign_public_ip=False,
+                                      assign_public_ip=True,
+                                      subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PUBLIC),
                                       
                                       container_overrides=[tasks.ContainerOverride(
                                        container_definition = container_definition_1,
@@ -181,7 +177,8 @@ class PDFAccessibility(Stack):
                                       integration_pattern=sfn.IntegrationPattern.RUN_JOB,
                                       cluster=cluster,
                                       task_definition=task_definition_2,
-                                      assign_public_ip=False,
+                                      assign_public_ip=True,
+                                      subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PUBLIC),
                                     
                                       container_overrides=[tasks.ContainerOverride(
                                           container_definition=container_definition_2,
